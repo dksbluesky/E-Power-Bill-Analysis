@@ -177,7 +177,7 @@ tbody tr:hover td{background:#F8FAFC}
       <table>
         <thead><tr>
           <th>帳單月份</th><th>季節</th><th>度數</th>
-          <th>流動費用</th><th>公共費用</th><th>節電獎勵</th><th>總電費</th><th>流動%</th>
+          <th>流動費用</th><th>公共費用</th><th>節電獎勵</th><th>總電費</th><th>淨流動%</th>
         </tr></thead>
         <tbody id="tb"></tbody>
       </table>
@@ -276,7 +276,7 @@ const legFont={size:11};
 function render(filter){
   const rows=getRows(filter);
   const lbs  =rows.map(r=>r.label||r.period);
-  const flows=rows.map(r=>r.flow??0);
+  const flows=rows.map(r=>(r.flow??0)-(r.節電??0)-(r.outage??0));
   const pubs =rows.map(r=>r.pub??0);
   const tots =rows.map(r=>r.total??0);
   const degs =rows.map(r=>r.deg??0);
@@ -307,7 +307,7 @@ function render(filter){
   // 1. Stacked bar
   mk('cBar','bar',
     {labels:lbs,datasets:[
-      {label:'流動費用',data:flows,backgroundColor:C.blue,  borderRadius:4,stack:'s'},
+      {label:'流動費用（扣獎勵）',data:flows,backgroundColor:C.blue,  borderRadius:4,stack:'s'},
       {label:'公共費用',data:pubs, backgroundColor:C.blue2, borderRadius:4,stack:'s'},
     ]},
     {responsive:true,maintainAspectRatio:false,
@@ -368,7 +368,7 @@ function render(filter){
   // 5. Grouped bar flow vs pub
   mk('cGroup','bar',
     {labels:lbs,datasets:[
-      {label:'流動費用',data:flows,backgroundColor:C.blue,  borderRadius:4},
+      {label:'流動費用（扣獎勵）',data:flows,backgroundColor:C.blue,  borderRadius:4},
       {label:'公共費用',data:pubs, backgroundColor:C.amber, borderRadius:4},
     ]},
     {responsive:true,maintainAspectRatio:false,
@@ -388,7 +388,7 @@ function render(filter){
   mk('cSummary','bar',
     {labels:[...byYear.map(r=>r.label),...bySeason.map(r=>r.label)],
      datasets:[
-       {label:'流動費用',data:[...byYear.map(r=>r.flow),...bySeason.map(r=>r.flow)],backgroundColor:C.blue,borderRadius:4},
+       {label:'流動費用（扣獎勵）',data:[...byYear.map(r=>r.flow),...bySeason.map(r=>r.flow)],backgroundColor:C.blue,borderRadius:4},
        {label:'公共費用',data:[...byYear.map(r=>r.pub),...bySeason.map(r=>r.pub)],backgroundColor:C.amber,borderRadius:4},
      ]},
     {responsive:true,maintainAspectRatio:false,
