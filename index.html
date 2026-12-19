@@ -103,7 +103,7 @@ tbody tr:hover td{background:#F8FAFC}
     </div>
   </div>
   <div class="kpi kpi-green">
-    <div class="kpi-head"><span>⚡ 流動費用</span></div>
+    <div class="kpi-head"><span>⚡ 流動費用（扣獎勵）</span></div>
     <div class="kpi-body">
       <div class="kpi-val" id="v2">—</div>
       <div class="kpi-note" id="n2">—</div>
@@ -190,20 +190,20 @@ tbody tr:hover td{background:#F8FAFC}
 // DATA BLOCK — Claude Code 同步更新此區塊
 // ══════════════════════════════════════════════
 const RAW=[
-  {period:"113/09",deg:312,total:80,summer:true,ver:"A",anom:true,half:"113下",year:"113",flow:579.6,節電:0.0,public:null},
-  {period:"113/11",deg:358,total:2509,summer:false,ver:"A",anom:false,half:"113下",year:"113",flow:675.0,節電:0.0,public:1834.0},
-  {period:"114/01",deg:381,total:2291,summer:false,ver:"A",anom:false,half:"114上",year:"114",flow:707.8,節電:0.0,public:1583.2},
-  {period:"114/03",deg:406,total:2282,summer:false,ver:"A",anom:false,half:"114上",year:"114",flow:761.8,節電:0.0,public:1520.2},
-  {period:"114/05",deg:425,total:2496,summer:false,ver:"A",anom:false,half:"114上",year:"114",flow:802.8,節電:0.0,public:1693.2},
-  {period:"114/07",deg:419,total:2756,summer:false,ver:"A",anom:false,half:"114下",year:"114",flow:812.7,節電:0.0,public:1943.3},
-  {period:"114/09",deg:418,total:3493,summer:true,ver:"A",anom:false,half:"114下",year:"114",flow:839.3,節電:0.0,public:2653.7},
-  {period:"114/11",deg:395,total:2893,summer:false,ver:"B",anom:false,half:"114下",year:"114",flow:780.4,節電:0.0,public:2112.6},
-  {period:"115/01",deg:312,total:2156,summer:false,ver:"B",anom:false,half:"115上",year:"115",flow:589.9,節電:84.0,public:1650.1},
-  {period:"115/03",deg:345,total:2178,summer:false,ver:"B",anom:false,half:"115上",year:"115",flow:664.5,節電:57.6,public:1571.1},
-  {period:"115/05",deg:314,total:2195,summer:false,ver:"B",anom:false,half:"115上",year:"115",flow:594.4,節電:50.4,public:1651.0},
-  {period:"115/07",deg:350,total:2708,summer:false,ver:"B",anom:false,half:"115下",year:"115",flow:691.2,節電:63.0,public:2083.1},
-  {period:"115/09",deg:338,total:2880,summer:true,ver:"B",anom:false,half:"115下",year:"115",flow:677.1,節電:48.0,public:2250.9},
-  {period:"115/11",deg:303,total:2676,summer:false,ver:"B",anom:false,half:"115下",year:"115",flow:578.1,節電:51.6,public:2149.5}
+  {period:"113/09",deg:312,total:80,summer:true,ver:"A",anom:true,half:"113下",year:"113",flow:579.6,節電:0.0,outage:0.0,public:null},
+  {period:"113/11",deg:358,total:2509,summer:false,ver:"A",anom:false,half:"113下",year:"113",flow:675.0,節電:0.0,outage:0.0,public:1834.0},
+  {period:"114/01",deg:381,total:2291,summer:false,ver:"A",anom:false,half:"114上",year:"114",flow:707.8,節電:0.0,outage:0.0,public:1583.2},
+  {period:"114/03",deg:406,total:2282,summer:false,ver:"A",anom:false,half:"114上",year:"114",flow:761.8,節電:0.0,outage:0.0,public:1520.2},
+  {period:"114/05",deg:425,total:2496,summer:false,ver:"A",anom:false,half:"114上",year:"114",flow:802.8,節電:0.0,outage:0.0,public:1693.2},
+  {period:"114/07",deg:419,total:2756,summer:false,ver:"A",anom:false,half:"114下",year:"114",flow:812.7,節電:0.0,outage:0.0,public:1943.3},
+  {period:"114/09",deg:418,total:3493,summer:true,ver:"A",anom:false,half:"114下",year:"114",flow:839.3,節電:0.0,outage:0.0,public:2653.7},
+  {period:"114/11",deg:395,total:2893,summer:false,ver:"B",anom:false,half:"114下",year:"114",flow:780.4,節電:0.0,outage:0.0,public:2112.6},
+  {period:"115/01",deg:312,total:2156,summer:false,ver:"B",anom:false,half:"115上",year:"115",flow:589.9,節電:84.0,outage:0.0,public:1650.1},
+  {period:"115/03",deg:345,total:2178,summer:false,ver:"B",anom:false,half:"115上",year:"115",flow:664.5,節電:57.6,outage:0.0,public:1571.1},
+  {period:"115/05",deg:314,total:2195,summer:false,ver:"B",anom:false,half:"115上",year:"115",flow:594.4,節電:50.4,outage:0.0,public:1651.0},
+  {period:"115/07",deg:350,total:2708,summer:false,ver:"B",anom:false,half:"115下",year:"115",flow:691.2,節電:63.0,outage:3.3,public:2083.1},
+  {period:"115/09",deg:338,total:2880,summer:true,ver:"B",anom:false,half:"115下",year:"115",flow:677.1,節電:48.0,outage:0.0,public:2250.9},
+  {period:"115/11",deg:303,total:2676,summer:false,ver:"B",anom:false,half:"115下",year:"115",flow:578.1,節電:51.6,outage:0.0,public:2149.5}
 ];
 // ══════════════════════════════════════════════
 
@@ -282,14 +282,16 @@ function render(filter){
   const degs =rows.map(r=>r.deg??0);
   const sT=tots.reduce((a,b)=>a+b,0);
   const sF=flows.reduce((a,b)=>a+b,0);
+  const sNF=rows.reduce((a,r)=>a+((r.flow??0)-(r.節電??0)-(r.outage??0)),0);
   const sP=pubs.reduce((a,b)=>a+b,0);
+  const sNetTot=sNF+sP;
   const sD=degs.reduce((a,b)=>a+b,0);
   const n=rows.length;
 
   // KPI
   $('v1').textContent=money(sT); $('n1').textContent=`共 ${n} 期`;
-  $('v2').textContent=money(sF); $('n2').textContent=sT?`佔 ${(sF/sT*100).toFixed(1)}% 總費用`:'';
-  $('v3').textContent=money(sP); $('n3').textContent=sT?`佔 ${(sP/sT*100).toFixed(1)}% 總費用`:'';
+  $('v2').textContent=money(sNF); $('n2').textContent=sNetTot?`佔 ${(sNF/sNetTot*100).toFixed(1)}% 總費用`:'';
+  $('v3').textContent=money(sP); $('n3').textContent=sNetTot?`佔 ${(sP/sNetTot*100).toFixed(1)}% 總費用`:'';
   $('v4').textContent=sD.toLocaleString()+'度';
   $('n4').textContent=n?`平均 ${Math.round(sD/n)} 度／期`:'';
 
@@ -318,8 +320,8 @@ function render(filter){
 
   // 2. Doughnut
   mk('cPie','doughnut',
-    {labels:['流動費用','公共費用'],
-     datasets:[{data:[sF,sP],
+    {labels:['流動費用（扣獎勵）','公共費用'],
+     datasets:[{data:[sNF,sP],
        backgroundColor:[C.blue,C.amber],
        borderWidth:3,borderColor:'#fff',hoverOffset:10}]},
     {responsive:true,maintainAspectRatio:false,cutout:'58%',
@@ -404,7 +406,8 @@ function render(filter){
     : rows;
 
   $('tb').innerHTML=src.map(r=>{
-    const pct=!r.anom&&r.total?(r.flow/r.total*100).toFixed(1)+'%':'—';
+    const netF=(r.flow??0)-(r.節電??0)-(r.outage??0);
+    const pct=!r.anom&&r.total?(netF/r.total*100).toFixed(1)+'%':'—';
     const sb=r.summer!=null?(r.summer?'<span class="badge bs">夏季</span>':'<span class="badge bw">非夏季</span>'):'';
     const lbl=r.label||r.period;
     return`<tr class="${r.anom?'tr-anom':''}">

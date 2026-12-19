@@ -45,6 +45,11 @@ def read_excel(path: Path) -> list[dict]:
         flow_v  = row[5]   # F 流動費用
         pub_v   = row[6]   # G 公共費用
         node    = row[11]  # L 節電獎勵
+        outage_v = row[19] if len(row) > 19 else 0  # T 停電扣減
+        outage = 0
+        if outage_v is not None:
+            try: outage = round(float(outage_v), 1)
+            except: outage = 0
 
         if not period or str(period).strip() == "":
             continue
@@ -99,7 +104,7 @@ def read_excel(path: Path) -> list[dict]:
             "period": period, "deg": deg, "total": total,
             "summer": summer, "ver": ver, "anom": anom,
             "half": half, "year": yr2,
-            "flow": flow, "節電": 節電, "public": public,
+            "flow": flow, "節電": 節電, "outage": outage, "public": public,
         })
 
     wb.close()
@@ -117,7 +122,7 @@ def build_js_array(records: list[dict]) -> str:
             f'summer:{"true" if r["summer"] else "false"},'
             f'ver:"{r["ver"]}",anom:{"true" if r["anom"] else "false"},'
             f'half:"{r["half"]}",year:"{r["year"]}",'
-            f'flow:{flow_str},節電:{r["節電"]},public:{public_str}}},'
+            f'flow:{flow_str},節電:{r["節電"]},outage:{r["outage"]},public:{public_str}}},'
         )
     if lines[-1].endswith(","):
         lines[-1] = lines[-1][:-1]
