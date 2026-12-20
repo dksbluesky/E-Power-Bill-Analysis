@@ -502,6 +502,7 @@ class AddBillDialog(tk.Toplevel):
         self.total_var   = tk.StringVar()
         self.flow_var    = tk.StringVar()
         self.node_var    = tk.StringVar(value="0")
+        self.outage_var  = tk.StringVar(value="0")
         self.season_info = tk.StringVar(value="（請輸入計費起訖日和度數）")
         self.public_info = tk.StringVar(value="—")
 
@@ -577,10 +578,11 @@ class AddBillDialog(tk.Toplevel):
                  bg="#F0F4FA", width=10, anchor="w").pack(side="left")
         tk.Label(pf, textvariable=self.public_info, font=("Consolas", 10),
                  bg="#F0F4FA", fg="#1E40AF").pack(side="left")
-        tk.Label(pf, text="= 總電費 − 流動費用", font=("Microsoft JhengHei", 8),
+        tk.Label(pf, text="= 總電費 − 流動 + 獎勵 + 停電", font=("Microsoft JhengHei", 8),
                  bg="#F0F4FA", fg="#9CA3AF").pack(side="left", padx=(5, 0))
 
         row("節電獎勵", self.node_var)
+        row("停電扣減", self.outage_var, "無填 0")
 
         btn_f = tk.Frame(self, bg="#F0F4FA")
         btn_f.pack(pady=14)
@@ -593,7 +595,7 @@ class AddBillDialog(tk.Toplevel):
 
         for v in (self.start_var, self.end_var, self.deg_var):
             v.trace_add("write", lambda *_: self._auto_calc())
-        for v in (self.total_var, self.flow_var):
+        for v in (self.total_var, self.flow_var, self.node_var, self.outage_var):
             v.trace_add("write", lambda *_: self._update_public())
 
         first.focus()
@@ -625,8 +627,10 @@ class AddBillDialog(tk.Toplevel):
         else:
             s_deg   = round(deg * s_days  / total_days)
             ns_deg  = deg - s_deg
-            s_flow  = _calc_flow(s_deg,  S_BRACKETS)
-            ns_flow = _calc_flow(ns_deg, NS_BRACKETS)
+            ns_brackets = [(lim * ns_days / total_days, r) for lim, r in NS_BRACKETS]
+            s_brackets  = [(lim * s_days / total_days, r) for lim, r in S_BRACKETS]
+            s_flow  = _calc_flow(s_deg,  s_brackets)
+            ns_flow = _calc_flow(ns_deg, ns_brackets)
             flow    = round(s_flow + ns_flow, 1)
             self._auto_season = "夏季" if s_days >= ns_days else "非夏季"
             self.season_info.set(
@@ -638,9 +642,11 @@ class AddBillDialog(tk.Toplevel):
 
     def _update_public(self):
         try:
-            total = int(self.total_var.get().strip())
-            flow  = float(self.flow_var.get().strip())
-            self.public_info.set(f"{round(total - flow, 1)} 元")
+            total  = int(self.total_var.get().strip())
+            flow   = float(self.flow_var.get().strip())
+            node   = float(self.node_var.get().strip() or 0)
+            outage = float(self.outage_var.get().strip() or 0)
+            self.public_info.set(f"{round(total - flow + node + outage, 1)} 元")
         except Exception:
             self.public_info.set("—")
 
@@ -664,13 +670,18 @@ class AddBillDialog(tk.Toplevel):
             return
 
         flow = public = None
-        node = 0.0
+        node = outage = 0.0
         try:
-            if self.flow_var.get().strip():
-                flow   = float(self.flow_var.get().strip())
-                public = round(total - flow, 1)
             if self.node_var.get().strip():
                 node = float(self.node_var.get().strip())
+            if self.outage_var.get().strip():
+                outage = float(self.outage_var.get().strip())
+            if self.flow_var.get().strip():
+                flow   = float(self.flow_var.get().strip())
+                public = round(total - flow + node + outage, 1)
+                if abs(flow + public - node - outage - total) > 0.1:
+                    messagebox.showerror("檢核不符", f"流動({flow}) + 公共({public}) - 獎勵({node}) - 停電({outage}) ≠ 總電費({total})", parent=self)
+                    return
         except ValueError:
             messagebox.showerror("格式錯誤", "費用欄位須為數字", parent=self)
             return
@@ -728,6 +739,8 @@ class AddBillDialog(tk.Toplevel):
                                          self.start_var.get().strip()))
             ws.cell(row=new_row, column=10, value=half)            # J 半年
             ws.cell(row=new_row, column=11, value=f'=IF(A{new_row}="","",LEFT(A{new_row},3))')  # K 年度
+            ws.cell(row=new_row, column=20, value=outage)          # T 停電扣減
+            ws.cell(row=new_row, column=21, value=f'=IF(OR(C{new_row}="",NOT(ISNUMBER(G{new_row}))),"",IF(ABS(F{new_row}+G{new_row}-L{new_row}-T{new_row}-C{new_row})>0.1,"⚠️ 差異 "&TEXT(F{new_row}+G{new_row}-L{new_row}-T{new_row}-C{new_row},"0.0"),"OK"))')
             ws.cell(row=new_row, column=12, value=node)            # L 節電獎勵
 
             wb.save(str(DEFAULT_EXCEL))
